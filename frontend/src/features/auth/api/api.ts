@@ -24,6 +24,16 @@ export const loginUser  = async(payload:any)=>{
 
 }
 
+export const createMFAToken  = async(payload:any)=>{
+   try {
+     let data = await axios.post(`${API_URL}auth/mfa-token`,payload)
+    return data.data;
+   } catch (error:any) {
+    throw Error(error.response.data.message)
+   }
+
+}
+
 
 export const getUserProfile = async()=>{
        try {

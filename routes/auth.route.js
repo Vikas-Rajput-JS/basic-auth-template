@@ -11,4 +11,8 @@ router.post("/login",validate(login),AuthController.login)
 
 router.get("/me",auth(),AuthController.me)
 
+router.post("/mfa-token",AuthController.createSeceret)
+
+router.post("/mfa-verify",AuthController.verifyMFA)
+
 module.exports = router

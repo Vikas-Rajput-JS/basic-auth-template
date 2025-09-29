@@ -6,19 +6,19 @@ const AuthValidator = () => {
     const { user } = useStore()
     const navigate = useNavigate()
     console.log(user);
-    
+
     const accessToken = localStorage.getItem("vite_token")
     useEffect(() => {
         if (!user || !user._id) {
-            if(!window.location.pathname.includes("auth")){
+            if (!window.location.pathname.includes("auth")) {
 
                 navigate("/auth/login")
             }
-        }else{
+        } else {
             navigate("/user/dashboard")
         }
 
-    }, [user,accessToken])
+    }, [user, accessToken])
 
 }
 

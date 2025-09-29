@@ -1,7 +1,7 @@
 const catchAsync = require("../config/catchAsync");
 const User = require("../model/user.model");
 const authService = require("../services/auth.service")
-
+const speakeasy = require("speakeasy")
 
 const register = catchAsync(async (req, res) => {
     let { email } = req.body;
@@ -31,16 +31,53 @@ const login = catchAsync(async (req, res) => {
     })
 })
 
-const me = catchAsync(async(req,res)=>{
-    let {_id,email} = req.user;
+
+const createSeceret = catchAsync(async (req, res) => {
+    let { email } = req.body;
+    let secret = speakeasy.generateSecret({ length: 20 })
+    await User.updateOne({ email }, {
+        $set: {
+            secret: secret.base32
+        }
+    })
+    return res.status(200).send({
+        data: {
+            secret: secret.otpauth_url
+        },
+        success: true,
+        status: 200
+    })
+})
+
+
+const verifyMFA = catchAsync(async (req, res) => {
+    let { email, token } = req.body;
+    let user = await User.findOne({ email })
+    console.log(user);
+
+    let secret = speakeasy.totp.verify({
+        secret: user?.secret,
+        encoding: "base32",
+        token: token
+    })
+
+    return res.status(200).send({
+
+        success: secret,
+        status: 200
+    })
+})
+
+const me = catchAsync(async (req, res) => {
+    let { _id, email } = req.user;
 
 
     let user = await authService.getUserByEmail(email)
     return res.status(200).send({
-        message:"Profile Details fetched successfully",
-        status:200,
-        success:true,
-        data:user
+        message: "Profile Details fetched successfully",
+        status: 200,
+        success: true,
+        data: user
     })
 })
 
@@ -48,5 +85,7 @@ const me = catchAsync(async(req,res)=>{
 module.exports = {
     register,
     login,
-    me
+    me,
+    createSeceret,
+    verifyMFA
 }

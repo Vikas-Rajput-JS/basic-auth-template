@@ -1,12 +1,13 @@
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-
+import QRCode from "qr-code-styling"
 import * as z from "zod"
-import { loginUser } from "./api/api"
-import { useState } from "react"
+import { createMFAToken, loginUser } from "./api/api"
+import { useEffect, useRef, useState } from "react"
 import toast from "react-hot-toast"
 import { useStore } from "../../store/config"
 import { useNavigate } from "react-router"
+import QRCodeStyling from "qr-code-styling"
 const schema = z.object({
   email: z.string().min(1,"Email is Required").email(),
   password: z.string().min(1,"Password is Required"),
@@ -16,6 +17,8 @@ const schema = z.object({
 export default function Login() {
     const [loading,setloading] = useState(false)
     const {user,setUser} = useStore()
+    const qrRef = useRef(null)
+    const[img,setimg] = useState(null)
     const navigate = useNavigate()
     const { register, handleSubmit,formState } = useForm({
         shouldUseNativeValidation: true,
@@ -26,13 +29,16 @@ export default function Login() {
     const onSubmit = async (data: any) => {
        try {
          setloading(true)
-        let res = await loginUser(data)
-        console.log(res);
+        // let res = await loginUser(data)
+        let res = await createMFAToken({email:data.email})
+
+        setimg(res.data.secret)
+        // console.log(res);
         
-        localStorage.setItem("vite_token",res?.data?.tokens?.access?.token)
-        setUser(res?.data?.user)
-        toast.success("Login Successfully")
-        navigate("/user/dashboard")
+        // localStorage.setItem("vite_token",res?.data?.tokens?.access?.token)
+        // setUser(res?.data?.user)
+        // toast.success("Login Successfully")
+        // navigate("/user/dashboard")
         console.log(res);
      setloading(false)   
        } catch (error:any) {        
@@ -43,6 +49,13 @@ export default function Login() {
        }
     }
 
+    useEffect(()=>{
+       let qr = new QRCodeStyling({
+data:img
+        })
+
+        qr.append(qrRef.current)
+    },[img])
 
     return (
         <>
@@ -53,6 +66,7 @@ export default function Login() {
                         alt="Your Company"
                         className="mx-auto h-10 w-auto"
                     />
+                    <div ref={qrRef} />
                     <h2 className="mt-10 text-center text-2xl/9 font-bold tracking-tight text-white">
                         Sign in to your account
                     </h2>

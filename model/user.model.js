@@ -11,6 +11,9 @@ const userSchema = new mongoose.Schema({
         type:String,
         required:true
     },
+      secret:{
+        type:String,
+    },
     password:{
         type:String,
         required:true
